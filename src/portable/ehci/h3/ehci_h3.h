@@ -49,6 +49,10 @@ uint8_t ehci_h3_nak_rl(void);
 // Bytes landed so far for the transfer attached to (dev_addr, ep_addr).
 uint32_t ehci_h3_xfer_progress(uint8_t dev_addr, uint8_t ep_addr);
 
+// Take the qTD token of the latest failed IN transfer; 0 if none is held for
+// this endpoint.
+uint32_t ehci_h3_take_in_fail(uint8_t dev_addr, uint8_t ep_addr);
+
 // Completion polling from the main loop, with the EHCI interrupt masked.
 void ehci_h3_poll_async(uint8_t rhport);
 

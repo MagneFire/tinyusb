@@ -577,6 +577,15 @@ void port_connect_status_change_isr(uint8_t rhport) {
   }
 }
 
+static volatile uint16_t in_fail_ep;
+static volatile uint32_t in_fail_token;
+
+uint32_t ehci_h3_take_in_fail(uint8_t dev_addr, uint8_t ep_addr) {
+  if (in_fail_ep != (uint16_t) (dev_addr << 8 | ep_addr)) return 0;
+  in_fail_ep = 0;
+  return in_fail_token;
+}
+
 // Check queue head for potential transfer complete (successful or error)
 TU_ATTR_ALWAYS_INLINE static inline
 void qhd_xfer_complete_isr(ehci_qhd_t * qhd) {
@@ -592,6 +601,7 @@ void qhd_xfer_complete_isr(ehci_qhd_t * qhd) {
   if ( attached != NULL ) hcd_dcache_invalidate(attached, sizeof(ehci_qtd_t));
   if ( !qtd_overlay->active && attached != NULL && !attached->active ) {
     xfer_result_t xfer_result;
+    uint32_t const token = ((volatile uint32_t const *) qtd_overlay)[2]; // before halted is cleared below
 
     if ( qtd_overlay->halted ) {
       if (qtd_overlay->xact_err || qtd_overlay->err_count == 0 || qtd_overlay->buffer_err || qtd_overlay->babble_err) {
@@ -612,6 +622,11 @@ void qhd_xfer_complete_isr(ehci_qhd_t * qhd) {
 
     uint8_t const dir = (qtd->pid == EHCI_PID_IN) ? 1 : 0;
     uint32_t const xferred_bytes = qtd->expected_bytes - qtd->total_bytes;
+
+    if (dir == 1 && xfer_result != XFER_RESULT_SUCCESS) {
+      in_fail_ep = (uint16_t) (qhd->dev_addr << 8 | tu_edpt_addr(qhd->ep_number, dir));
+      in_fail_token = token;
+    }
 
     // invalidate dcache if IN transfer with data
     if (dir == 1 && qhd->attached_buffer != 0 && xferred_bytes > 0) {
