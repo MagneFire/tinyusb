@@ -194,6 +194,9 @@ TU_VERIFY_STATIC(CFG_TUH_CONTROL_TIMEOUT_MS > 0 && CFG_TUH_CONTROL_TIMEOUT_MS <=
 TU_VERIFY_STATIC(CFG_TUH_ENUM_ATTEMPT_MAX >= 1 && CFG_TUH_ENUM_ATTEMPT_MAX <= 256,
                  "CFG_TUH_ENUM_ATTEMPT_MAX must be in 1..256");
 
+TU_VERIFY_STATIC(CFG_TUH_ENUM_RESET_RECOVERY_MS >= 10, "CFG_TUH_ENUM_RESET_RECOVERY_MS is below T(RSTRCY)");
+TU_VERIFY_STATIC(CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS >= 2, "CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS is below 2 ms");
+
 typedef struct {
   tusb_defer_func_t func;
   uintptr_t         arg;
@@ -1738,8 +1741,8 @@ enum {                                      // USB 2.0 specs 7.1.7 for timing
   ENUM_RESET_ROOT_DELAY_MS           = 50,  // T(DRSTr)  minimum 50 ms for reset from root port
   ENUM_RESET_ROOT_POST_DELAY_MS      = 2,   // 2 ms delay after root port reset before getting speed/status
   ENUM_RESET_HUB_DELAY_MS            = 20,  // T(DRST)   10-20 ms for hub reset
-  ENUM_RESET_RECOVERY_DELAY_MS       = 10,  // T(RSTRCY) minimum 10 ms for reset recovery
-  ENUM_SET_ADDRESS_RECOVERY_DELAY_MS = 2,   // USB 2.0 Spec 9.2.6.3 min is 2 ms
+  ENUM_RESET_RECOVERY_DELAY_MS       = CFG_TUH_ENUM_RESET_RECOVERY_MS,       // T(RSTRCY) minimum 10 ms for reset recovery
+  ENUM_SET_ADDRESS_RECOVERY_DELAY_MS = CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS, // USB 2.0 Spec 9.2.6.3 min is 2 ms
 };
 
 enum {

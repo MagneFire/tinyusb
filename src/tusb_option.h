@@ -780,6 +780,16 @@
     #define CFG_TUH_ENUM_ATTEMPT_MAX 2
   #endif
 
+  // Recovery delays after a port reset and after SET_ADDRESS. The defaults are the
+  // USB 2.0 minimums (T(RSTRCY), 9.2.6.3); slow devices may need longer.
+  #ifndef CFG_TUH_ENUM_RESET_RECOVERY_MS
+    #define CFG_TUH_ENUM_RESET_RECOVERY_MS 10
+  #endif
+
+  #ifndef CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS
+    #define CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS 2
+  #endif
+
 #endif // CFG_TUH_ENABLED
 
 // Attribute to place data in accessible RAM for host controller (default: CFG_TUSB_MEM_SECTION)

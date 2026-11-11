@@ -70,6 +70,12 @@ Common configuration options
      - ``2``
      - Maximum enumeration attempts per attachment after core enumeration
        transfers fail or time out; ``1`` disables retries.
+   * - ``CFG_TUH_ENUM_RESET_RECOVERY_MS``
+     - ``10``
+     - Delay after a port reset before the first request to the device.
+   * - ``CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS``
+     - ``2``
+     - Delay after SET_ADDRESS before the first request to the new address.
    * - ``CFG_TUH_TASK_EVENTS_PER_RUN``
      - ``16``
      - Maximum events handled by one ``tuh_task_ext()`` call.  ``0`` is
