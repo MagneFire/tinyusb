@@ -58,6 +58,10 @@ TU_ATTR_WEAK bool tuh_enum_descriptor_configuration_cb(uint8_t daddr, uint8_t cf
   return true;
 }
 
+TU_ATTR_WEAK void tuh_enum_failed_cb(uint8_t daddr, uint8_t attempt, const tusb_control_request_t *request, xfer_result_t result) {
+  (void) daddr; (void) attempt; (void) request; (void) result;
+}
+
 TU_ATTR_WEAK void tuh_event_hook_cb(uint8_t rhport, uint32_t eventid, bool in_isr) {
   (void) rhport; (void) eventid; (void) in_isr;
 }
@@ -1897,6 +1901,7 @@ static void enum_new_device(hcd_event_t *event) {
 // process device enumeration
 static void process_enumeration(tuh_xfer_t *xfer) {
   if (XFER_RESULT_FAILED == xfer->result || XFER_RESULT_TIMEOUT == xfer->result) {
+    tuh_enum_failed_cb(xfer->daddr, (uint8_t) (_usbh_data.enum_attempt + 1), xfer->setup, xfer->result);
     if (!enum_retry()) {
       enum_full_complete(false);
     }
@@ -2174,6 +2179,7 @@ static void process_enumeration(tuh_xfer_t *xfer) {
   }
 
   if (is_enum_failed) {
+    tuh_enum_failed_cb(daddr, (uint8_t) (_usbh_data.enum_attempt + 1), NULL, xfer->result);
     enum_full_complete(false);
   }
 }

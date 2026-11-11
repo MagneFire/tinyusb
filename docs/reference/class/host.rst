@@ -115,6 +115,10 @@ Core API and callbacks
    * - ``tuh_mount_cb()`` / ``tuh_umount_cb()``
      - Announces a configured device or detachment.  Class mount callbacks
        provide the interface-specific indices used for I/O.
+   * - ``tuh_enum_failed_cb()``
+     - Reports a failed enumeration step, before any retry, with the attempt
+       number and the failed control request (``NULL`` when the step failed
+       without one).
    * - ``tuh_mounted()`` / ``tuh_ready()`` / ``tuh_connected()``
      - Tests whether an address is configured/ready or connected.  For a
        nonzero address ``tuh_connected()`` is true once SET_ADDRESS has
