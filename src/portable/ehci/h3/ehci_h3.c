@@ -479,6 +479,19 @@ bool ehci_h3_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_
   return true;
 }
 
+static volatile bool abort_valid;
+static volatile uint8_t abort_dev, abort_ep;
+static volatile uint32_t abort_overlay_token, abort_qtd_token;
+
+bool ehci_h3_take_abort(uint8_t dev_addr, uint8_t *ep_addr, uint32_t *overlay_token, uint32_t *qtd_token) {
+  if (!abort_valid || abort_dev != dev_addr) return false;
+  abort_valid = false;
+  *ep_addr = abort_ep;
+  *overlay_token = abort_overlay_token;
+  *qtd_token = abort_qtd_token;
+  return true;
+}
+
 bool ehci_h3_edpt_abort_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr) {
   (void) rhport;
 
@@ -499,6 +512,14 @@ bool ehci_h3_edpt_abort_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr) 
   // check active bit again just in case HC has just processed the TD
   bool const still_active = qtd->active;
   if (still_active) {
+    if (tu_edpt_number(ep_addr) == 0) {
+      hcd_dcache_invalidate(qhd, sizeof(ehci_qhd_t));
+      abort_dev = dev_addr;
+      abort_ep = ep_addr;
+      abort_overlay_token = ((volatile uint32_t const *) &qhd->qtd_overlay)[2];
+      abort_qtd_token = ((volatile uint32_t const *) qtd)[2];
+      abort_valid = true;
+    }
     /* H3: retire the overlay too. Once the HC has copied the TD in, it
      * keeps retrying from the overlay and would write the result back into
      * a TD that the next transfer (the per-device control TD) reuses. */

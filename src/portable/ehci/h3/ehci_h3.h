@@ -52,6 +52,8 @@ uint32_t ehci_h3_xfer_progress(uint8_t dev_addr, uint8_t ep_addr);
 // Take the qTD token of the latest failed IN transfer; 0 if none is held for
 // this endpoint.
 uint32_t ehci_h3_take_in_fail(uint8_t dev_addr, uint8_t ep_addr);
+/* the tokens of the last control transfer aborted while active (a timeout), once */
+bool ehci_h3_take_abort(uint8_t dev_addr, uint8_t *ep_addr, uint32_t *overlay_token, uint32_t *qtd_token);
 
 // Completion polling from the main loop, with the EHCI interrupt masked.
 void ehci_h3_poll_async(uint8_t rhport);
