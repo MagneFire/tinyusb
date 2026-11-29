@@ -76,6 +76,11 @@ Common configuration options
    * - ``CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS``
      - ``2``
      - Delay after SET_ADDRESS before the first request to the new address.
+   * - ``CFG_TUH_ENUM_HS_ADDR0_DESC_64``
+     - ``0``
+     - ``1`` asks a new high-speed device for up to 64 bytes of its device
+       descriptor on a 64-byte control endpoint instead of 8 bytes on an
+       8-byte one.
    * - ``CFG_TUH_TASK_EVENTS_PER_RUN``
      - ``16``
      - Maximum events handled by one ``tuh_task_ext()`` call.  ``0`` is

@@ -1852,19 +1852,23 @@ static void enum_delay_async(uintptr_t state) {
       break;
   #endif
 
-    case ENUM_AFTER_RESET_RECOVERY_DELAY:
+    case ENUM_AFTER_RESET_RECOVERY_DELAY: {
+      // A high-speed ep0 is 64 bytes: ask for up to 64 like Linux if configured
+      const uint8_t addr0_len = (CFG_TUH_ENUM_HS_ADDR0_DESC_64 && dev0_bus->speed == TUSB_SPEED_HIGH) ? 64 : 8;
       // TODO probably doesn't need to open/close each enumeration
-      if (!usbh_edpt_control_open(0, 8)) {
+      if (!usbh_edpt_control_open(0, addr0_len)) {
         TU_LOG_USBH("Failed to open dev0's control endpoint\r\n");
         enum_full_complete(false); // Stop enumeration gracefully
         return;
       }
-      // Get first 8 bytes of device descriptor for control endpoint size
-      TU_LOG_USBH("Get 8 byte of Device Descriptor\r\n");
-      if (!tuh_descriptor_get_device(0, _usbh_epbuf.ctrl, 8, process_enumeration, ENUM_SET_ADDR)) {
+      // Get first bytes of device descriptor for control endpoint size
+      TU_LOG_USBH("Get %u bytes of Device Descriptor\r\n", addr0_len);
+      if (!tuh_descriptor_get(0, TUSB_DESC_DEVICE, 0, _usbh_epbuf.ctrl, addr0_len, process_enumeration,
+                              ENUM_SET_ADDR)) {
         enum_full_complete(false);
       }
       break;
+    }
 
     case ENUM_AFTER_SET_ADDRESS_RECOVERY_DELAY: {
       const uint8_t  new_addr = _usbh_data.enumerating_daddr;

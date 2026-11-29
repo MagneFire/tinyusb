@@ -790,6 +790,13 @@
     #define CFG_TUH_ENUM_SET_ADDRESS_RECOVERY_MS 2
   #endif
 
+  // The first request to a new device reads 8 bytes of its device descriptor on an
+  // 8-byte control endpoint. 1 asks a high-speed device for up to 64 bytes on a 64-byte
+  // endpoint instead, as Linux does, for devices that ignore wLength.
+  #ifndef CFG_TUH_ENUM_HS_ADDR0_DESC_64
+    #define CFG_TUH_ENUM_HS_ADDR0_DESC_64 0
+  #endif
+
 #endif // CFG_TUH_ENABLED
 
 // Attribute to place data in accessible RAM for host controller (default: CFG_TUSB_MEM_SECTION)
