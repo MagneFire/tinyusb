@@ -2032,8 +2032,14 @@ static void process_enumeration(tuh_xfer_t *xfer) {
       memcpy(&dev->desc_device, (const uint8_t*) desc_device + offsetof(tusb_desc_device_t, bcdUSB), sizeof(desc_device_noheader_t));
 
       tuh_enum_descriptor_device_cb(daddr, desc_device); // callback
+  #if CFG_TUH_ENUM_STRINGS
       is_enum_failed = !tuh_descriptor_get_string_langid(daddr, _usbh_epbuf.ctrl, 2,
                                                          process_enumeration, ENUM_GET_STRING_LANGUAGE_ID);
+  #else
+      TU_LOG_USBH("Get Configuration[0] Descriptor (9 bytes)\r\n");
+      is_enum_failed = !tuh_descriptor_get_configuration(daddr, 0, _usbh_epbuf.ctrl, 9,
+                                                         process_enumeration, ENUM_GET_FULL_CONFIG_DESC);
+  #endif
       break;
     }
 

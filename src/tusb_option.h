@@ -797,6 +797,13 @@
     #define CFG_TUH_ENUM_HS_ADDR0_DESC_64 0
   #endif
 
+  // Enumeration reads the language ids and the manufacturer, product and serial strings,
+  // and fails if a device does not answer them. 0 skips them; the application reads the
+  // strings it needs itself.
+  #ifndef CFG_TUH_ENUM_STRINGS
+    #define CFG_TUH_ENUM_STRINGS 1
+  #endif
+
 #endif // CFG_TUH_ENABLED
 
 // Attribute to place data in accessible RAM for host controller (default: CFG_TUSB_MEM_SECTION)

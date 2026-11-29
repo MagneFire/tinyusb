@@ -81,6 +81,11 @@ Common configuration options
      - ``1`` asks a new high-speed device for up to 64 bytes of its device
        descriptor on a 64-byte control endpoint instead of 8 bytes on an
        8-byte one.
+   * - ``CFG_TUH_ENUM_STRINGS``
+     - ``1``
+     - Read the language ids and the manufacturer, product and serial strings
+       during enumeration; a failure there fails the enumeration. ``0`` skips
+       them.
    * - ``CFG_TUH_TASK_EVENTS_PER_RUN``
      - ``16``
      - Maximum events handled by one ``tuh_task_ext()`` call.  ``0`` is
