@@ -68,8 +68,8 @@ Common configuration options
      - Timeout in milliseconds for an in-flight control transfer.
    * - ``CFG_TUH_ENUM_ATTEMPT_MAX``
      - ``2``
-     - Maximum enumeration attempts per attachment after core enumeration
-       transfers fail or time out; ``1`` disables retries.
+     - Maximum enumeration attempts per attachment after a core
+       enumeration step fails or times out; ``1`` disables retries.
    * - ``CFG_TUH_ENUM_RESET_RECOVERY_MS``
      - ``10``
      - Delay after a port reset before the first request to the device.

@@ -58,8 +58,9 @@ TU_ATTR_WEAK bool tuh_enum_descriptor_configuration_cb(uint8_t daddr, uint8_t cf
   return true;
 }
 
-TU_ATTR_WEAK void tuh_enum_failed_cb(uint8_t daddr, uint8_t attempt, const tusb_control_request_t *request, xfer_result_t result) {
-  (void) daddr; (void) attempt; (void) request; (void) result;
+TU_ATTR_WEAK void tuh_enum_failed_cb(uint8_t daddr, uint8_t attempt, const tusb_control_request_t *request, xfer_result_t result,
+                                     uint32_t actual_len) {
+  (void) daddr; (void) attempt; (void) request; (void) result; (void) actual_len;
 }
 
 TU_ATTR_WEAK void tuh_event_hook_cb(uint8_t rhport, uint32_t eventid, bool in_isr) {
@@ -1905,7 +1906,7 @@ static void enum_new_device(hcd_event_t *event) {
 // process device enumeration
 static void process_enumeration(tuh_xfer_t *xfer) {
   if (XFER_RESULT_FAILED == xfer->result || XFER_RESULT_TIMEOUT == xfer->result) {
-    tuh_enum_failed_cb(xfer->daddr, (uint8_t) (_usbh_data.enum_attempt + 1), xfer->setup, xfer->result);
+    tuh_enum_failed_cb(xfer->daddr, (uint8_t) (_usbh_data.enum_attempt + 1), xfer->setup, xfer->result, xfer->actual_len);
     if (!enum_retry()) {
       enum_full_complete(false);
     }
@@ -1993,8 +1994,10 @@ static void process_enumeration(tuh_xfer_t *xfer) {
 
     case ENUM_SET_ADDR: {
       const tusb_desc_device_t *desc_device = (const tusb_desc_device_t *) _usbh_epbuf.ctrl;
-      if (!(desc_device->bDescriptorType == TUSB_DESC_DEVICE && desc_device->bMaxPacketSize0 >= 8)) {
-        TU_LOG_USBH("Invalid Device descriptor\r\n");
+      if (xfer->result != XFER_RESULT_SUCCESS || xfer->actual_len < 8 ||
+          desc_device->bDescriptorType != TUSB_DESC_DEVICE || desc_device->bMaxPacketSize0 < 8) {
+        TU_LOG_USBH("Invalid Device descriptor: result = %u, actual_len = %" PRIu32 "\r\n", xfer->result, xfer->actual_len);
+        TU_LOG_BUF_USBH(_usbh_epbuf.ctrl, 8);
         is_enum_failed = true;
         break;
       }
@@ -2189,8 +2192,10 @@ static void process_enumeration(tuh_xfer_t *xfer) {
   }
 
   if (is_enum_failed) {
-    tuh_enum_failed_cb(daddr, (uint8_t) (_usbh_data.enum_attempt + 1), NULL, xfer->result);
-    enum_full_complete(false);
+    tuh_enum_failed_cb(daddr, (uint8_t) (_usbh_data.enum_attempt + 1), NULL, xfer->result, xfer->actual_len);
+    if (!enum_retry()) {
+      enum_full_complete(false);
+    }
   }
 }
 
@@ -2358,7 +2363,7 @@ static void enum_full_complete(bool success) {
   #endif
 }
 
-// Device failed an enumeration transfer: restart as dev0 with a fresh port reset.
+// An enumeration step failed: restart as dev0 with a fresh port reset.
 // False (nothing changed) when attempts are used up or an unplug already invalidated the device.
 static bool enum_retry(void) {
 #if CFG_TUH_ENUM_ATTEMPT_MAX > 1

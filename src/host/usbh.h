@@ -117,8 +117,10 @@ bool tuh_enum_descriptor_configuration_cb(uint8_t daddr, uint8_t cfg_index, cons
 void tuh_mount_cb (uint8_t daddr);
 
 // Invoked when an enumeration step fails, before any retry. request is the failed control
-// request, or NULL when the step failed without one (bad descriptor, no address, ...)
-void tuh_enum_failed_cb(uint8_t daddr, uint8_t attempt, const tusb_control_request_t *request, xfer_result_t result);
+// request, or NULL when the step failed without one (bad descriptor, ...).
+// result and actual_len are those of the last completed transfer
+void tuh_enum_failed_cb(uint8_t daddr, uint8_t attempt, const tusb_control_request_t *request, xfer_result_t result,
+                        uint32_t actual_len);
 
 // Invoked when a device failed to mount during enumeration process
 // void tuh_mount_failed_cb (uint8_t daddr);

@@ -773,7 +773,7 @@
     #define CFG_TUH_CONTROL_TIMEOUT_MS 5000
   #endif
 
-  // Total enumeration attempts per attach: when the device fails an enumeration transfer, the
+  // Total enumeration attempts per attach: when an enumeration step fails, the
   // port is reset and enumeration restarted. Some devices wedge EP0 when a bus reset arrives in
   // their enumerated state but recover on the next reset. 1 = no retry.
   #ifndef CFG_TUH_ENUM_ATTEMPT_MAX
